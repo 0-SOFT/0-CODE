@@ -264,16 +264,20 @@ export function enterLoopMutationAt(path) {
     writeFileSync(join(staging, marker), JSON.stringify({ pid: process.pid, host: hostname() }), { flag: 'wx' });
     // One bounded retry is enough after reclaiming a dead holder; contention never spins or sleeps.
     for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        renameSync(staging, directory);
-        return () => removeMutationMarker(directory, marker);
-      } catch (e) {
-        if (!['EEXIST', 'ENOTEMPTY', 'EPERM'].includes(e.code)) throw e;
-        // The preceding holder may have left between rename's collision and this check.
-        if (!existsSync(directory)) { if (attempt === 0) continue; return null; }
-        if (attempt === 0 && reclaimMutation(directory)) continue;
-        return null;
-      }
+      // Windows may deny a rename of staging even when there is no holder.
+      const published = retryWindowsFileOperation(() => {
+        try { renameSync(staging, directory); return true; }
+        catch (error) {
+          if (['EEXIST', 'ENOTEMPTY'].includes(error.code)) return false;
+          if (process.platform === 'win32' && ['EPERM', 'EBUSY', 'EACCES'].includes(error.code)
+              && existsSync(directory)) return false;
+          throw error;
+        }
+      });
+      if (published) return () => removeMutationMarker(directory, marker);
+      // A preceding holder may have left since the collision.
+      if (attempt === 0 && (!existsSync(directory) || reclaimMutation(directory))) continue;
+      return null;
     }
     return null;
   } finally {

@@ -107,7 +107,7 @@ export class OpenCodeBackend extends Backend {
     // allowance is exceeded.
     const watcher = makeBudgetWatcher(maxBudgetUsd);
     const settings = resolveEngineSettings(this.id, { model, effort, timeoutMs, idleTimeoutMs }, env);
-    const args = buildOpenCodeArgs({ ...settings, sessionId, autoApprove }, env);
+    const args = buildOpenCodeArgs({ ...settings, sessionId, autoApprove, cwd }, env);
     const res = await runCliAsync('opencode', args, {
       cwd, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env,
       input: prompt,              // closes standard input → the process does not hang
@@ -246,6 +246,19 @@ export class OpenCodeBackend extends Backend {
     return { restored, safetyFile, decisionFile };
   }
 
+  // Supervisor path (v2.1.2). `opencode run` offers no server to query and emits no session.idle,
+  // so the full transcript is reconstructed from the parsed event stream the turn already carried
+  // in `raw`. The manual plugin path (session.idle + the server API) stays the richer source; this
+  // is the supervisor's fallback into the same shared writer. The writer lives in the session_logs
+  // module, which is gated at install time — so it is imported lazily and only once the module is
+  // on, keeping this always-delivered backend loadable when logs are disabled.
+  async saveSessionLog(turn, { project, now = new Date() } = {}) {
+    if (!turn?.sessionId || !project) return null;
+    if (project.installed && !project.config.modules.session_logs) return null;
+    const { saveOpenCodeTurnLog } = await import('../engine-session-log.mjs');
+    return saveOpenCodeTurnLog({ project, sessionID: turn.sessionId, raw: turn.raw, now });
+  }
+
   // Destructive pre-check for the supervisor's own commands — the shared core/safety.mjs.
   guardCommand(command) { return guardReason(command, this.env); }
 }
@@ -287,13 +300,40 @@ export function makeBudgetWatcher(maxBudgetUsd) {
 }
 
 // Building the arguments. The prompt DOES NOT GO HERE — it travels through standard input.
-export function buildOpenCodeArgs({ model, effort, sessionId, autoApprove = true } = {}, env = process.env) {
+function configuredProvider(id, cwd, env) {
+  const declares = text => {
+    const config = parseJsonc(text);
+    return Object.hasOwn(config?.providers ?? {}, id) || Object.hasOwn(config?.provider ?? {}, id);
+  };
+  if (env.OPENCODE_CONFIG_CONTENT && declares(env.OPENCODE_CONFIG_CONTENT)) return true;
+  const home = env.HOME || env.USERPROFILE || homedir();
+  const dirs = [join(env.XDG_CONFIG_HOME || join(home, '.config'), 'opencode')];
+  if (env.OPENCODE_CONFIG_DIR) dirs.push(resolve(cwd, env.OPENCODE_CONFIG_DIR));
+  if (!env.OPENCODE_DISABLE_PROJECT_CONFIG) {
+    for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+      dirs.push(dir, join(dir, '.opencode'));
+      if (dirname(dir) === dir) break;
+    }
+  }
+  const files = dirs.flatMap(dir => ['opencode.jsonc', 'opencode.json'].map(name => join(dir, name)));
+  if (env.OPENCODE_CONFIG) files.unshift(resolve(cwd, env.OPENCODE_CONFIG));
+  return files.some(file => {
+    if (!existsSync(file)) return false;
+    try { return declares(readFileSync(file, 'utf8')); }
+    catch { throw new Error('Cannot read OpenCode provider configuration'); }
+  });
+}
+
+export function buildOpenCodeArgs({ model, effort, sessionId, autoApprove = true, cwd = process.cwd() } = {}, env = process.env) {
   const settings = resolveEngineSettings('opencode', { model, effort }, env);
   model = settings.model;
   const args = ['run', '--format', 'json'];
   if (autoApprove) args.push('--auto');
-  if (model) args.push('-m', model.includes('/') && model.startsWith(`${OPENCODE_PROVIDER}/`)
-    ? model : `${OPENCODE_PROVIDER}/${model}`);
+  if (model) {
+    const [id] = model.split('/');
+    const explicit = model.includes('/') && (id === OPENCODE_PROVIDER || configuredProvider(id, cwd, env));
+    args.push('-m', explicit ? model : `${OPENCODE_PROVIDER}/${model}`);
+  }
   if (settings.effort) args.push('--variant', settings.effort);
   if (sessionId) args.push('--session', sessionId);
   return args;

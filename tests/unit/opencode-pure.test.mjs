@@ -1,9 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   parseOpenCodeEvents, buildOpenCodeArgs, toOpenCodePermissions,
   buildOpenCodePluginScript, OPENCODE_PROVIDER,
 } from '../../core/backends/opencode.mjs';
+
+test('model routing depends on configured providers, not the slash', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'provider-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const route = model => {
+    const args = buildOpenCodeArgs({ model, cwd }, { HOME: cwd });
+    return args[args.indexOf('-m') + 1];
+  };
+  assert.equal(route('moonshotai/kimi-k3'), 'openrouter/moonshotai/kimi-k3');
+  writeFileSync(join(cwd, 'opencode.jsonc'), '{ // local\n "providers": {"moonshotai": {}, "custom": {}} }');
+  assert.equal(route('moonshotai/kimi-k3'), 'moonshotai/kimi-k3');
+  assert.equal(route('custom/model'), 'custom/model');
+  assert.equal(route('openrouter/custom/model'), 'openrouter/custom/model');
+});
 
 // The event format was taken from REAL opencode 1.18.16 output:
 // line-delimited JSON {type, timestamp, sessionID, part}.

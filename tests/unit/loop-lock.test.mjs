@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { cleanupTempDir } from '../helpers/index.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, existsSync, writeFileSync, mkdirSync, readFileSync, readdirSync,
@@ -7,11 +9,34 @@ import { tmpdir, hostname } from 'node:os';
 import { join } from 'node:path';
 import {
   acquireLock, refreshLock, releaseLock, readLock, ownerState, lockPath, LOCK_TTL_MS,
-  refreshLockEventually, acquireLockEventually, LOCK_BUSY,
+  refreshLockEventually, acquireLockEventually, LOCK_BUSY, enterLoopMutationAt,
 } from '../../core/loop-lock.mjs';
 
 const tmp = () => mkdtempSync(join(tmpdir(), 'lock-'));
 const MOMENT = Date.parse('2026-08-11T12:00:00Z');
+
+test('Windows sharing errors on staging do not imply a live mutation', { skip: process.platform !== 'win32' }, async () => {
+  const root = tmp(), path = join(root, 'cycle'), rename = fs.renameSync;
+  let failures = 2;
+  try {
+    fs.renameSync = (from, to) => {
+      if (to === path + '.guard' && failures > 0) {
+        failures--;
+        throw Object.assign(new Error('sharing violation'), { code: 'EPERM' });
+      }
+      return rename(from, to);
+    };
+    syncBuiltinESMExports();
+    const leave = enterLoopMutationAt(path);
+    assert.equal(typeof leave, 'function');
+    try { assert.equal(enterLoopMutationAt(path), null); } finally { leave(); }
+    assert.deepEqual(readdirSync(root), []);
+  } finally {
+    fs.renameSync = rename;
+    syncBuiltinESMExports();
+    await cleanupTempDir(root);
+  }
+});
 
 // The lock came out of a real case: two supervisors wrote to the same docs/STATE.md and
 // competed over the state. We test exactly the behaviour that was missing.

@@ -1,6 +1,6 @@
 # Project settings
 
-`.0-code/config.json` is the single project configuration for 2.1.1. Its schema is `.0-code/schemas/config.schema.json`; paths and defaults are read through `core/project-config.mjs`. New installations default to internal cycle documents. Existing configured paths survive upgrade; historical source trees and projects without a configuration retain the legacy document fallback when read. Flags override environment, which overrides project settings, which overrides engine preferences. Unspecified model and reasoning effort are inherited from the engine.
+`.0-code/config.json` is the single project configuration for 2.1.2. Its schema is `.0-code/schemas/config.schema.json`; paths and defaults are read through `core/project-config.mjs`. New installations default to internal cycle documents. Existing configured paths survive upgrade; historical source trees and projects without a configuration retain the legacy document fallback when read. Flags override environment, which overrides project settings, which overrides engine preferences. Unspecified model and reasoning effort are inherited from the engine.
 
 ### Validation scope
 
@@ -41,7 +41,7 @@ This is the single configuration table; other guides reference it.
 | `documents.templates` | `.0-code/docs/prompts/templates`, `<name>.md` | Project templates have priority over built-ins in `.0-code/templates`. |
 | `documents.userdocs` | `.0-code/docs/userdocs`, `<version>_<name>.md` | Owner tasks and project context. |
 | `modules.audits` | `true` | Audit procedures, templates and evidence checks; isolated Claude receives internal source references instead of native command registrations. `false` removes audit sources and references. |
-| `modules.session_logs` | `true` | Supervisor attempt journals for all three engines; Claude hook transcripts and summaries. |
+| `modules.session_logs` | `true` | Session transcripts and summaries for selected engines (Claude Code, Codex, OpenCode), plus separate supervisor attempt journals. |
 | `modules.token_usage` | `true` | Usage status line and reports; requires `session_logs`. |
 | `modules.telegram` | `false` | Optional notifications using environment bot credentials. |
 | `modules.pm2` | `false` | Launcher for an external Codex/OpenCode supervisor; requires PM2 separately. |
@@ -55,6 +55,14 @@ This is the single configuration table; other guides reference it.
 | `inventory` | Scanner result | Installer-maintained project documents, tools, MCP, checks and ownership evidence; scan does not write. |
 
 Directory roles accept `path` and `name`; file roles accept `path`. Paths must be project-relative, outside `.git` and framework code, without traversal, links or conflicting roles. `.0-code/docs/` is the document zone; only `logs` may instead use `.0-code/run/logs/` or a descendant. Permanent roles cannot use runtime. Explicit external paths such as `work/status.md` remain supported; changing paths in config alone does not move files. Name placeholders are `<version>`, `<name>`, `<date>`, `<id>`. A role directory may be the project root. An existing human document cannot be reused as machine state without the required state structure.
+
+### Session logs
+
+Install, upgrade and migration use `engines` and `modules.session_logs` to select capture components. See [engine setup and doctor checks](ENGINE_SETTINGS.md#session-logs) for manual and supervised sessions. Disable `modules.token_usage` too if you disable logging.
+
+Look in `documents.logs.path`, not necessarily `docs/logs/`: upgrades retain that path if configured, while new projects default to `.0-code/docs/logs/`. With the default name pattern, `<date>_codex-<id>.jsonl` and `<date>_opencode-<id>.jsonl` have matching `*.summary.md` files. Claude keeps its existing names and optional `*.usage.json`. Session cleanup uses the ownership marker in the summary to identify log sets older than 30 days. Keep transcripts, summaries and journals private.
+
+For isolated sessions, keep the log role inside `.0-code/`. Enabling logging alone does not authorize external project files, changes to personal engine settings or additional engines. An external log directory must be explicitly selected.
 
 ### Ownership and lifecycle
 

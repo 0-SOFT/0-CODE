@@ -9,9 +9,9 @@ All notable changes to this project are documented here. The format follows
 > below records what changed and — more usefully — **what was learned**. Where a decision was later
 > reversed, the reversal is listed too: this project treats a disproven assumption as a result.
 
-**Current version: v2.1.1.** Validation for this version is recorded with each change; earlier runs below are historical evidence. Final release acceptance and publication are separate from changing the version in the development branch.
+**Current version: v2.1.2.** Validation for this version is recorded with each change; earlier runs below are historical evidence. Final release acceptance and publication are separate from changing the version in the development branch.
 
-The 2.1.1 update follows the published **2.1.0**. This changelog also retains
+The 2.1.2 update follows the published **2.1.1**. This changelog also retains
 the cumulative history from **1.21.0**; version 1.21.0 was prepared locally but was not published. Older sections
 record behavior and measurements at the time; current installation instructions
 are in [INTEGRATE](INTEGRATE.md) and [PROJECT_SETTINGS](docs/PROJECT_SETTINGS.md).
@@ -19,6 +19,13 @@ Private development reports, decisions and task documents are excluded; configur
 document roles in installed projects remain part of the product.
 
 ---
+
+## [v2.1.2] - 2026-12-13 - Session logs for Codex and OpenCode
+
+- With `session_logs` enabled, manual and supervised Codex and OpenCode sessions write transcripts and readable summaries to the configured logs directory. Doctor checks the Codex hook and OpenCode plugin. Treat these files as private.
+- The OpenCode adapter preserves configured provider names while retaining OpenRouter shorthand.
+- Windows retries brief sharing errors when acquiring a cycle lock during document relocation.
+- Codex session logging is covered by automated tests. Live Codex verification was skipped because the owner has no active subscription.
 
 ## [v2.1.1] - 2026-10-19 - Keep isolated Claude delivery inside its session
 

@@ -478,5 +478,23 @@ export class CodexBackend extends Backend {
     }
     return publishProjectInstructions({ targetDir, filename: 'AGENTS.md', content, dryRun, maxBytes: limit });
   }
+
+  // Supervisor path (v2.1.2). Codex `exec` never fires the SessionEnd hook, but it still records
+  // the native rollout under the CODEX_HOME the turn ran with. That managed home is recomputed for
+  // this cwd (the same derivation the turn used), and the rollout is handed to the shared writer
+  // through the very core the SessionEnd hook uses — no second storage path. The writer lives in
+  // the install-time-gated session_logs module, so it is imported lazily and only once the module
+  // is on; this keeps the always-delivered backend loadable when logs are disabled. A log failure
+  // returns null rather than disturbing the turn.
+  async saveSessionLog(turn, { project, cwd = process.cwd(), now = new Date() } = {}) {
+    if (!turn?.ok || !turn.sessionId || !project) return null;
+    if (project.installed && !project.config.modules.session_logs) return null;
+    let executionHome;
+    try { executionHome = this.home.plan({ cwd }).executionHome; } catch { return null; }
+    const { saveCodexSessionLog } = await import('../engine-session-log.mjs');
+    const env = { ...this.env, CODEX_HOME: executionHome, CLAUDE_PROJECT_DIR: project.projectDir };
+    return saveCodexSessionLog({ session_id: turn.sessionId, cwd, hook_event_name: 'turn.completed' }, { env, now });
+  }
+
   guardCommand(command) { return guardReason(command, this.env); }
 }

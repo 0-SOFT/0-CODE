@@ -106,6 +106,22 @@ export function doctorProject(root, { env = process.env } = {}) {
       return 'Force-push denied, git status accepted; commands were never executed';
     });
   }
+  if(project.config.modules.session_logs&&checks.find(entry=>entry.id==='owned-files')?.ok) {
+    if(project.config.engines.includes('codex')) check('session-logs-codex',()=> {
+      const hook=join(root,'.0-code/hooks/save-codex-session-log.mjs');
+      if(!existsSync(hook)) throw new Error('Codex session-log hook is not installed');
+      // The capture routine must import; its SessionEnd registration in the Codex config is verified
+      // live. A manual personal Codex run needs this hook added to its own config.toml.
+      if(receipt.files.find(entry=>entry.path==='.0-code/hooks/save-codex-session-log.mjs')?.hash===undefined) throw new Error('Codex session-log hook is not owned');
+      return 'Codex rollout capture hook installed; register it as a SessionEnd hook for manual runs';
+    });
+    if(project.config.engines.includes('opencode')) check('session-logs-opencode',()=> {
+      const file=join(project.frameworkDir,'core/backends/project-opencode-plugin.mjs');
+      const source=readFileSync(file,'utf8');
+      if(!/event\s*:/.test(source)||!source.includes('session.idle')) throw new Error('OpenCode session.idle capture is not wired');
+      return 'OpenCode session.idle capture wired through the project plugin';
+    });
+  }
   if(receipt.delivery?.tools.some(row=>row.status==='pending-user'))check('machine-tools',()=> {
     const machine=doctorUserTools({env});if(!machine.ok)throw new Error(machine.reason||'Machine tool delivery has unsupported formats');
     for(const row of receipt.delivery.tools.filter(row=>row.status==='pending-user'))if(!machine.delivery.tools.some(tool=>tool.id===row.id&&tool.engine===row.engine&&['delivered','reference'].includes(tool.status)))throw new Error('Machine selection does not include '+row.id+' for '+row.engine);

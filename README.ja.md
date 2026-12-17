@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**バージョン:** v2.1.1
+**バージョン:** v2.1.2
 
 既存プロジェクトに組み込む **Claude Code、Codex、OpenCode** 向けの自律開発サイクルです。ひとつのサイクル指示に調査、実装、修正、監査、リリース作業を含められます。
 
@@ -26,7 +26,9 @@
 
 ツールは標準で**ユーザーごとに独立した一つのインストール**を使い、そのユーザーのプロジェクト間で共有します。同じ選択の再インストールでは何も変わりません。project 範囲なら別の選択をプロジェクトに固定できます。分離 Claude の install/upgrade/migrate はユーザーツールを自動インストールしません。明示的に別途依頼した `install-tools` が必要です。プロジェクトを削除してもマシンのツールは残り、`uninstall-tools` が個別に削除して元の設定を復元します。認証情報はコピーしません。[設定と前提条件](docs/PROJECT_SETTINGS.md)。
 
-## 2.1.1 の文書、移行、セッション分離
+## 2.1.2 の文書、移行、セッション分離
+
+`modules.session_logs` が有効な場合、Claude Code、Codex、OpenCode のセッションログは `documents.logs.path`（既定値は `.0-code/docs/logs/`）に保存されます。まず `*.summary.md` で概要を確認し、詳細は対応する `*.jsonl` を開いてください。Codex を手動で起動する場合は `SessionEnd` フックを登録してください。[手動実行時とスーパーバイザー経由の記録方法](docs/ENGINE_SETTINGS.md#session-logs)を参照してください。非公開のログは Git に追加しないでください。
 
 新規インストールでは九つの文書ロールを `.0-code/docs/` に置きます。`STATE.md`、`ROADMAP.md`、`reports/`、`decisions/`、`todo/`、`logs/`、`prompts/`、`prompts/templates/`、`userdocs/` です。永続文書は Git に保存し、セッションログは除外します。ログには `.0-code/run/logs/` も使えますが、永続ロールには実行時領域を使えません。明示的な外部ロールは引き続き有効で、通常の upgrade は既存のパスを保持します。文書は所有権レシートの対象外です。doctor は受け入れ、upgrade は保持し、uninstall は文書とディレクトリを残して実行時ファイルとバックアップを削除します。
 

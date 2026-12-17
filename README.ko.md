@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**버전:** v2.1.1
+**버전:** v2.1.2
 
 기존 프로젝트에 통합하는 **Claude Code, Codex, OpenCode**용 자율 개발 사이클입니다. 하나의 사이클 지시에 조사, 구현, 수정, 감사, 릴리스 작업을 함께 담을 수 있습니다.
 
@@ -26,7 +26,9 @@
 
 도구의 기본값은 사용자의 프로젝트가 공유하는 **사용자별 독립 설치 한 개**입니다. 같은 선택을 다시 설치해도 바뀌지 않습니다. project 범위로 프로젝트에 다른 구성을 고정할 수 있습니다. 격리 Claude의 install/upgrade/migrate는 사용자 도구를 자동 설치하지 않으므로, 별도로 명시적으로 요청한 `install-tools`가 필요합니다. 프로젝트를 제거해도 시스템 도구는 남으며, `uninstall-tools`가 별도로 제거하고 원래 설정을 복원합니다. 인증 정보는 복사하지 않습니다. [설정과 사전 요구 사항](docs/PROJECT_SETTINGS.md).
 
-## 2.1.1의 문서, 이전 및 세션 격리
+## 2.1.2의 문서, 이전 및 세션 격리
+
+`modules.session_logs`를 켜면 Claude Code, Codex, OpenCode의 세션 로그가 `documents.logs.path`(기본값: `.0-code/docs/logs/`)에 저장됩니다. 먼저 `*.summary.md`에서 요약을 읽고 자세한 내용은 해당 `*.jsonl` 파일에서 확인하세요. Codex를 직접 실행할 때는 `SessionEnd` 훅을 등록하세요. [직접 실행과 감독 프로세스를 통한 실행의 기록 방식](docs/ENGINE_SETTINGS.md#session-logs)을 참고하세요. 비공개 로그는 Git에 추가하지 마세요.
 
 새 설치는 아홉 문서 역할을 `.0-code/docs/` 아래에 둡니다: `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/`, `userdocs/`. 영구 문서는 Git에 저장하고 세션 로그는 제외합니다. 로그는 `.0-code/run/logs/`에도 둘 수 있지만 영구 역할에는 런타임 영역을 사용할 수 없습니다. 명시적 외부 역할은 계속 지원하며 일반 upgrade는 기존 경로를 유지합니다. 문서는 소유권 영수증에 포함되지 않습니다. doctor는 이를 허용하고 upgrade는 보존하며 uninstall은 문서와 디렉터리를 남기고 런타임 및 백업을 삭제합니다.
 

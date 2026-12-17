@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**Versão:** v2.1.1
+**Versão:** v2.1.2
 
 Um ciclo autônomo de desenvolvimento para **Claude Code, Codex e OpenCode**, integrado a um projeto existente. Uma única instrução de ciclo pode reunir pesquisa, implementação, correções, auditorias e lançamento.
 
@@ -26,7 +26,9 @@ O [catálogo público](toolset/CATALOG.md) contém **cinco MCP padrão: context7
 
 O padrão é **uma instalação independente por usuário**, compartilhada entre seus projetos. Repetir a mesma seleção não altera nada. O escopo project fixa outra seleção em um projeto. Os install/upgrade/migrate do Claude isolado não instalam ferramentas de usuário automaticamente: é necessário solicitar `install-tools` separadamente e de forma explícita. Desinstalar o projeto mantém as ferramentas da máquina; `uninstall-tools` as remove separadamente e restaura suas configurações originais. A autenticação nunca é copiada. [Configuração e pré-requisitos](docs/PROJECT_SETTINGS.md).
 
-## Documentos, migração e isolamento de sessão na 2.1.1
+## Documentos, migração e isolamento de sessão na 2.1.2
+
+Com `modules.session_logs` ativado, procure as sessões do Claude Code, Codex e OpenCode em `documents.logs.path` (por padrão, `.0-code/docs/logs/`). Abra primeiro o resumo `*.summary.md` e depois o arquivo `*.jsonl` correspondente para ver os detalhes. Para sessões manuais do Codex, registre o hook `SessionEnd`. Veja o [registro com e sem supervisor](docs/ENGINE_SETTINGS.md#session-logs). Mantenha os registros privados fora do Git.
 
 Novas instalações colocam os nove papéis em `.0-code/docs/`: `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/` e `userdocs/`. Documentos permanentes devem entrar no Git; logs de sessão são ignorados. Logs também podem usar `.0-code/run/logs/`; papéis permanentes não podem usar runtime. Papéis externos explícitos continuam válidos e upgrade mantém seus caminhos. Documentos ficam fora do recibo de propriedade: doctor os aceita, upgrade os preserva e uninstall mantém documentos e diretórios, removendo runtime e backups.
 

@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**版本:** v2.1.1
+**版本:** v2.1.2
 
 适用于 **Claude Code、Codex 和 OpenCode** 的自主开发循环，可集成到现有项目。一个循环提示词可以涵盖研究、实现、修复、审计和版本发布。
 
@@ -26,7 +26,9 @@
 
 工具默认采用**每个用户一份独立安装**，供该用户的所有项目共享。重复相同选择不会改变任何内容。project 范围可为项目固定另一套选择。隔离 Claude 的 install/upgrade/migrate 不会自动安装用户工具，必须单独明确请求 `install-tools`。卸载项目会保留机器工具；`uninstall-tools` 单独移除这些工具并恢复其原生设置。身份验证不会被复制。参见[配置与前置条件](docs/PROJECT_SETTINGS.md)。
 
-## 2.1.1 的文档、迁移与会话隔离
+## 2.1.2 的文档、迁移与会话隔离
+
+启用 `modules.session_logs` 后，可在 `documents.logs.path`（默认为 `.0-code/docs/logs/`）中查看 Claude Code、Codex 和 OpenCode 的会话日志。先读 `*.summary.md` 摘要，再打开对应的 `*.jsonl` 查看详情。手动运行 Codex 时需注册 `SessionEnd` 钩子。参见[手动运行与通过监督进程运行时的日志记录](docs/ENGINE_SETTINGS.md#session-logs)。请勿将私密日志提交到 Git。
 
 新安装将九个文档角色放在 `.0-code/docs/`：`STATE.md`、`ROADMAP.md`、`reports/`、`decisions/`、`todo/`、`logs/`、`prompts/`、`prompts/templates/` 和 `userdocs/`。持久文档应提交到 Git；会话日志被忽略。日志也可放在 `.0-code/run/logs/`，持久角色不能使用运行时目录。显式外部角色仍受支持，普通 upgrade 保持现有路径。文档不属于所有权收据：doctor 接受它们，upgrade 保留它们，uninstall 保留文档及目录并删除运行时文件和备份。
 

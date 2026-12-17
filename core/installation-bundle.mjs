@@ -10,7 +10,8 @@ import { projectRelativePath } from './project-config.mjs';
 
 export const FRAMEWORK_SOURCE = dirname(dirname(fileURLToPath(import.meta.url)));
 const optional = new Set(['core/audit-ledger.mjs','core/acceptance.mjs','core/translations.mjs',
-  'core/session-log.mjs','lib/token-report.mjs','lib/telegram-notify.sh','lib/telegram-notify.ps1']);
+  'core/session-log.mjs','core/session-readers.mjs','core/engine-session-log.mjs',
+  'lib/token-report.mjs','lib/telegram-notify.sh','lib/telegram-notify.ps1']);
 function files(root,directory) {
   const folder=join(root,directory);
   if(!existsSync(folder)) return [];
@@ -63,7 +64,10 @@ export function assembleInstallationBundle(config,{source=FRAMEWORK_SOURCE}={}) 
       const target='templates/'+path.split('/').at(-1);if(!output.has(target)) copy(path,target);
     }
   }
-  if(enabled.includes('session_logs')) for(const path of ['hooks/save-session-log','hooks/save-session-log.mjs','core/session-log.mjs']) copy(path);
+  if(enabled.includes('session_logs')) {
+    for(const path of ['hooks/save-session-log','hooks/save-session-log.mjs','core/session-log.mjs','core/session-readers.mjs','core/engine-session-log.mjs']) copy(path);
+    if(config.engines.includes('codex')) copy('hooks/save-codex-session-log.mjs');
+  }
   if(enabled.includes('token_usage')) for(const path of ['hooks/usage-statusline','hooks/usage-statusline.mjs','lib/token-report.mjs']) copy(path);
   if(enabled.includes('telegram')) for(const path of ['lib/telegram-notify.sh','lib/telegram-notify.ps1']) copy(path);
   if(enabled.includes('pm2')) put('ecosystem.json',JSON.stringify({apps:[{name:'0-code',script:'core/supervisor.mjs',cwd:'.0-code',args:['--backend',config.engines[0]],autorestart:false}]},null,2)+'\n');

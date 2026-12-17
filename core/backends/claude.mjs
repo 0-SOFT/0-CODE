@@ -44,13 +44,7 @@ export class ClaudeBackend extends Backend {
       { cwd, env, timeoutMs: settings.timeoutMs, idleTimeoutMs: settings.idleTimeoutMs,
         encoding: 'utf8', maxBuffer: 64 * 1024 * 1024,
         ...(promptViaStdin ? { input: prompt } : {}) });
-    if (res?.cleanupRefused) return { ok: false, output: res.stdout || '', cleanupRefused: true,
-      error: `Child cleanup refused: ${res.stderr || 'process ownership could not be proved'}` };
-    if (!res || res.status !== 0) {
-      return { ok: false, output: res?.stdout || '', error: res?.stderr || `claude exited ${res?.status}` };
-    }
-    // claude --output-format json prints JSON with result/session_id/total_cost_usd fields.
-    return { ok: true, ...parseClaudeJson(res.stdout) };
+    return claudeTurnResult(res);
   }
 
   async registerMcp(manifest, env = process.env, options = {}) {
@@ -130,6 +124,23 @@ export function buildClaudeArgs({ prompt, model, effort, permissionMode, strictM
 
 // Parsing the stdout of `claude --output-format json` → {output, sessionId, costUsd, raw}. A pure
 // function (extracted from runTurn for testability, v0.9.0). Not JSON → output is the raw stdout.
+export function claudeTurnResult(res) {
+  if (res?.cleanupRefused) return { ok: false, output: res.stdout || '', cleanupRefused: true,
+    error: `Child cleanup refused: ${res.stderr || 'process ownership could not be proved'}` };
+  if (res?.status === 0) return { ok: true, ...parseClaudeJson(res.stdout) };
+  // SessionEnd runs after the final result. Only recover our logger's sole cancellation.
+  const warning = 'SessionEnd hook ["${CLAUDE_PROJECT_DIR}/.0-code/hooks/run-hook.cmd" save-session-log] failed: Hook cancelled';
+  if (res?.status === 1 && !res.timedOut && !res.aborted && !res.truncated && res.stderr?.trim() === warning) {
+    const parsed = parseClaudeJson(res.stdout);
+    const { raw } = parsed;
+    if (raw?.type === 'result' && raw.subtype === 'success' && raw.is_error === false &&
+        typeof raw.result === 'string' && !raw.error && (!raw.errors || (Array.isArray(raw.errors) && !raw.errors.length))) {
+      return { ok: true, ...parsed, warning };
+    }
+  }
+  return { ok: false, output: res?.stdout || '', error: res?.stderr || `claude exited ${res?.status}` };
+}
+
 export function parseClaudeJson(stdout) {
   let raw = null, output = stdout, sessionId, costUsd;
   try {

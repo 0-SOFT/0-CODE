@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**Version:** v2.1.1
+**Version:** v2.1.2
 
 Un cycle de développement autonome pour **Claude Code, Codex et OpenCode**, intégré à un projet existant. Une seule consigne de cycle peut réunir recherche, réalisation, corrections, audits et livraison.
 
@@ -26,7 +26,9 @@ Le [catalogue public](toolset/CATALOG.md) contient **cinq MCP par défaut : cont
 
 Par défaut, **une installation indépendante par utilisateur** est partagée entre ses projets. Répéter la même sélection ne change rien. Le périmètre project fixe une autre sélection dans un projet. Les actions install/upgrade/migrate de Claude isolé n’installent pas automatiquement les outils utilisateur : une action `install-tools` distincte et explicitement demandée est nécessaire. Désinstaller le projet conserve les outils de la machine ; `uninstall-tools` les retire séparément et restaure leurs paramètres d’origine. L’authentification n’est jamais copiée. [Configuration et prérequis](docs/PROJECT_SETTINGS.md).
 
-## Documents, migration et isolation de session en 2.1.1
+## Documents, migration et isolation de session en 2.1.2
+
+Si `modules.session_logs` est activé, retrouvez les sessions de Claude Code, Codex et OpenCode dans `documents.logs.path` (par défaut, `.0-code/docs/logs/`). Ouvrez le résumé `*.summary.md`, puis le fichier `*.jsonl` correspondant pour les détails. Pour les sessions manuelles de Codex, enregistrez le hook `SessionEnd`. Voir la [journalisation avec et sans superviseur](docs/ENGINE_SETTINGS.md#session-logs). Gardez les journaux privés hors de Git.
 
 Les nouvelles installations placent les neuf rôles dans `.0-code/docs/` : `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/` et `userdocs/`. Les documents durables doivent être suivis par Git ; les journaux sont ignorés. Les journaux peuvent aussi utiliser `.0-code/run/logs/`, contrairement aux rôles permanents. Les rôles externes explicites restent pris en charge ; upgrade conserve leurs chemins. Les documents sont hors du reçu de propriété : doctor les accepte, upgrade les préserve et uninstall les garde avec leurs répertoires, tout en supprimant données d’exécution et sauvegardes.
 

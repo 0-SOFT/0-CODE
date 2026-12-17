@@ -436,6 +436,17 @@ export async function runLoop({
       }
       stopHeartbeat();
 
+      // v2.1.2 — SAVE THE ENGINE'S OWN SESSION TRANSCRIPT. Under the supervisor the native
+      // end-of-session events do not fire (Codex exec sends no SessionEnd; OpenCode `run` exposes no
+      // session.idle), so each backend fills the shared writer from what the turn already produced:
+      // OpenCode from the parsed event stream, Codex from its managed rollout. Claude no-ops, because
+      // its Stop hook already covers it. A log must NEVER break a turn — the same rule as the secrets
+      // notice — so any failure is contained and merely noted.
+      if (typeof backend.saveSessionLog === 'function') {
+        try { await backend.saveSessionLog(turn, { project, cwd }); }
+        catch (error) { process.stderr.write(`[supervisor] session log not saved: ${error?.message || error}\n`); }
+      }
+
       // v1.15.0 — CHECKED AFTER THE TURN, NOT ONLY BEFORE IT. The lock can be lost while a turn is in
       // flight; the beat above simply stops when that happens. Writing our bookkeeping into a state
       // that now belongs to another driver is precisely the corruption the lock exists to prevent, so

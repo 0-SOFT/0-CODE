@@ -14,6 +14,18 @@ Shared driver variables are `AGENT_IDLE_TIMEOUT_MS`, `AGENT_TURN_TIMEOUT_MS`, `A
 
 Doctor checks the local CLI with `--version`, owned files, state, local MCP prerequisites and installed guard denial/allow controls. It invokes no model. Successful registration is distinct from a live MCP connection or external authorization. The public catalog contains context7, playwright, chrome-devtools, sequential-thinking and memory; private tool bodies are excluded. npm versions in the manifest are tested SemVer minima, and valid newer packages are preserved after separate name/entry checks. Package requirements and native user-directory overrides are listed in the settings guide.
 
-When `session_logs` is enabled, the external supervisor records each attempt for Claude, Codex and OpenCode under the configured logs role, including probes, failures and retries. Known secrets are redacted before serialization; arbitrary private text can remain. The journals are not a second source of token accounting. Claude hooks also capture native session transcripts and summaries. Keep logs out of version control; disable dependent `token_usage` when disabling `session_logs`.
+## Session logs
+
+With `modules.session_logs` enabled, open `*.summary.md` in [the configured logs directory](PROJECT_SETTINGS.md#session-logs), then the corresponding `*.jsonl` for the underlying records. Capture depends on how the engine runs:
+
+| Engine | Manual session | External supervisor |
+| --- | --- | --- |
+| Claude Code | `Stop` and `SessionEnd` hooks copy the native transcript. For isolated sessions, launch with the configured settings overlay. | Uses the same hooks. |
+| Codex | Register `node "<project>/.0-code/hooks/save-codex-session-log.mjs"` as a `SessionEnd` command in the approved Codex configuration. Replace `<project>` with the absolute project path. The hook reads the rollout from the active Codex home. | `--backend codex` looks up the session ID under the execution home's `sessions/` after a successful turn, even when `exec` skips `SessionEnd`. A missing rollout produces no transcript. |
+| OpenCode | On `session.idle`, the project plugin retrieves messages and their parts through the session API. | `--backend opencode` saves the turn's JSON events. This captures what the CLI emitted, not a database export or the history of earlier turns. |
+
+Run `node .0-code/tools/0code.mjs doctor --json` from the project root. For enabled engines, `session-logs-codex` checks installation and ownership of the hook, not its registration in personal settings. `session-logs-opencode` checks the plugin's idle handler. To verify actual capture, finish a short manual session and check for the new file pair. Repeat with the supervisor if you use it.
+
+The supervisor also records each attempt, including probes, failures and retries, with a `supervisor-<uuid>` identifier in the same directory. These diagnostic journals redact known secrets and do not count tokens a second time. Transcripts, summaries and journals can contain private text. Keep them out of version control.
 
 In an installed project's personal Codex mode, captured guard snapshots stay in ignored .0-code/run/codex-guard; CODEX_HOME still points to the personal login. The host restores its captured bytes before turns. Explicit managed authentication homes remain separate and cannot overlap personal homes or writable roots. CLI MCP overrides use literal dotted keys; TOML table quoting is a different syntax.

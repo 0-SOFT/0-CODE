@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**Versión:** v2.1.1
+**Versión:** v2.1.2
 
 Un ciclo de desarrollo autónomo para **Claude Code, Codex y OpenCode**, integrado en un proyecto existente. Una única instrucción de ciclo puede reunir investigación, implementación, correcciones, auditorías y publicación de versiones.
 
@@ -26,7 +26,9 @@ El [catálogo público](toolset/CATALOG.md) contiene **cinco MCP predeterminados
 
 Las herramientas tienen por defecto **una instalación independiente por usuario**, compartida entre sus proyectos. Repetir la misma selección no cambia nada. El ámbito project fija otra selección en un proyecto. Los install/upgrade/migrate de Claude aislado no instalan herramientas de usuario automáticamente: hace falta solicitar `install-tools` por separado y de forma explícita. Desinstalar el proyecto conserva las herramientas de máquina; `uninstall-tools` las elimina por separado y restaura sus ajustes originales. Nunca se copia la autenticación. [Configuración y requisitos](docs/PROJECT_SETTINGS.md).
 
-## Documentos, migración y aislamiento de sesión en 2.1.1
+## Documentos, migración y aislamiento de sesión en 2.1.2
+
+Con `modules.session_logs` activado, busca las sesiones de Claude Code, Codex y OpenCode en `documents.logs.path` (por defecto, `.0-code/docs/logs/`). Abre primero el resumen `*.summary.md` y luego el archivo `*.jsonl` correspondiente para ver los detalles. Para las sesiones manuales de Codex, registra el hook `SessionEnd`. Consulta el [registro con y sin supervisor](docs/ENGINE_SETTINGS.md#session-logs). No añadas registros privados a Git.
 
 Las instalaciones nuevas sitúan los nueve roles en `.0-code/docs/`: `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/` y `userdocs/`. Guarda los documentos permanentes en Git; los registros de sesión se ignoran. Los registros también pueden usar `.0-code/run/logs/`; los roles permanentes no pueden usar runtime. Los roles externos explícitos siguen admitidos y upgrade conserva sus rutas. Los documentos quedan fuera del recibo de propiedad: doctor los acepta, upgrade los conserva y uninstall mantiene documentos y directorios, eliminando runtime y copias.
 

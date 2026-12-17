@@ -1,8 +1,8 @@
-<!-- tracks: README.md sha256:dc67310727a4 -->
+<!-- tracks: README.md sha256:7dabe74f2c15 -->
 
 # 0-CODE
 
-**Version:** v2.1.1
+**Version:** v2.1.2
 
 Ein autonomer Entwicklungszyklus für **Claude Code, Codex und OpenCode**, eingebunden in ein bestehendes Projekt. Eine einzige Zyklusanweisung kann Recherche, Umsetzung, Fehlerbehebung, Audits und Veröffentlichung umfassen.
 
@@ -26,7 +26,9 @@ Der [öffentliche Katalog](toolset/CATALOG.md) enthält **fünf Standard-MCP: co
 
 Standard ist **eine unabhängige Werkzeuginstallation pro Benutzer**, gemeinsam für seine Projekte. Dieselbe Auswahl erneut zu installieren ändert nichts. Der Bereich project bindet eine andere Auswahl an ein Projekt. Isolierte Claude-Aktionen install/upgrade/migrate installieren Benutzerwerkzeuge nicht automatisch; dafür ist ein separat und ausdrücklich angefordertes `install-tools` nötig. Projektentfernung behält Maschinenwerkzeuge; `uninstall-tools` entfernt sie getrennt und stellt ihre ursprünglichen Einstellungen wieder her. Authentifizierung wird nie kopiert. [Konfiguration und Voraussetzungen](docs/PROJECT_SETTINGS.md).
 
-## Dokumente, Migration und Sitzungsisolation in 2.1.1
+## Dokumente, Migration und Sitzungsisolation in 2.1.2
+
+Bei aktiviertem `modules.session_logs` liegen die Sitzungsprotokolle von Claude Code, Codex und OpenCode unter `documents.logs.path` (Standard: `.0-code/docs/logs/`). Öffne zuerst die Zusammenfassung `*.summary.md`, dann die zugehörige Datei `*.jsonl` für Details. Registriere für manuelle Codex-Sitzungen den Hook `SessionEnd`. Siehe [Aufzeichnung mit und ohne Supervisor](docs/ENGINE_SETTINGS.md#session-logs). Private Protokolle gehören nicht in Git.
 
 Neue Installationen legen alle neun Dokumentrollen unter `.0-code/docs/` ab: `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/` und `userdocs/`. Dauerhafte Dokumente gehören in Git; Sitzungsprotokolle werden ignoriert. Protokolle dürfen auch `.0-code/run/logs/` nutzen, dauerhafte Rollen keinen Laufzeitpfad. Explizite externe Rollen bleiben unterstützt; normales upgrade behält bestehende Pfade. Dokumente stehen außerhalb des Eigentumsbelegs: doctor akzeptiert sie, upgrade erhält sie, uninstall behält sie samt Verzeichnissen und entfernt Laufzeitdaten und Sicherungen.
 

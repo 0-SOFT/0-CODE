@@ -2,7 +2,7 @@
 import { MODULE_DEFAULTS } from './project-config.mjs';
 export const PROJECT_MODULES = Object.freeze({
   audits:{description:'Audit commands and evidence templates',engines:['claude','codex','opencode'],dependencies:[],files:['core/audit-ledger.mjs','core/acceptance.mjs','commands/productionaudit.md','commands/productionauditloop.md','templates/audit_*.md','templates/testing.md']},
-  session_logs:{description:'Session transcripts and supervisor attempt journals',engines:['claude','codex','opencode'],dependencies:[],files:['hooks/save-session-log','hooks/save-session-log.mjs','core/session-log.mjs','core/turn-journal.mjs']},
+  session_logs:{description:'Session transcripts and supervisor attempt journals',engines:['claude','codex','opencode'],dependencies:[],files:['hooks/save-session-log','hooks/save-session-log.mjs','hooks/save-codex-session-log.mjs','core/session-log.mjs','core/session-readers.mjs','core/engine-session-log.mjs','core/turn-journal.mjs']},
   token_usage:{description:'Plan-share status line and token reports',engines:['claude','codex'],dependencies:['session_logs'],files:['hooks/usage-statusline','hooks/usage-statusline.mjs','lib/token-report.mjs']},
   telegram:{description:'Optional bot notifications from environment credentials',engines:['claude','codex','opencode'],dependencies:[],files:['lib/telegram-notify.sh','lib/telegram-notify.ps1']},
   pm2:{description:'Process-manager launcher for an external supervisor',engines:['codex','opencode'],dependencies:[],files:['ecosystem.json']},

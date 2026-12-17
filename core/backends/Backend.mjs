@@ -64,6 +64,19 @@ export class Backend {
   async ensureReady(_opts) { return { restored: [] }; }
 
   /**
+   * Persist the engine's own full session transcript to the logs role AFTER a turn under the
+   * supervisor (v2.1.2). The manual path (Claude Stop hook, Codex SessionEnd hook, OpenCode
+   * session.idle plugin) is the richer source; this covers the supervisor, where those events do
+   * not fire. Claude relies entirely on its Stop hook, so the default is a no-op.
+   *
+   * The supervisor calls this in a try/catch: a log must never break a turn. An adapter should
+   * likewise return null on any trouble rather than throw.
+   * @param {object} _turn the result of runTurn @param {{project:object, cwd?:string, now?:Date}} _opts
+   * @returns {Promise<object|null>|object|null}
+   */
+  async saveSessionLog(_turn, _opts) { return null; }
+
+  /**
    * Cross-platform pre-check of a command for destructiveness (shared by all backends).
    * Returns the reason for blocking, or null. The rules come from core/safety.mjs.
    * @param {string} command @returns {string|null}

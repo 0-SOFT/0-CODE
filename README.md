@@ -1,6 +1,6 @@
 # 0-CODE
 
-**Version:** v2.1.1
+**Version:** v2.1.2
 
 An autonomous development cycle for **Claude Code, Codex and OpenCode**, integrated into an existing project. One cycle prompt can contain research, implementation, repairs, audits and release work.
 
@@ -24,7 +24,9 @@ The [public tool catalog](toolset/CATALOG.md) contains **five default MCP server
 
 Tools default to **one independent installation per user**, shared across that user's projects. Reinstalling the same selection changes nothing. Use project scope to pin a different selection in a project. Isolated Claude install/upgrade/migrate does not install user tools automatically; a separate, explicitly requested `install-tools` action is required. Project uninstall leaves machine tools; `uninstall-tools` removes the separately owned machine installation and restores its original native settings. Authentication is never copied. See [configuration and prerequisites](docs/PROJECT_SETTINGS.md).
 
-## Documents, migration and session isolation in 2.1.1
+## Documents, migration and session isolation in 2.1.2
+
+With `modules.session_logs` enabled, look in `documents.logs.path` (default `.0-code/docs/logs/`) for Claude Code, Codex and OpenCode sessions. Open `*.summary.md` first, then the matching `*.jsonl` for details. For manual Codex sessions, register the `SessionEnd` hook. See [manual and supervised capture](docs/ENGINE_SETTINGS.md#session-logs). Keep private logs out of Git.
 
 New installations place all nine document roles under `.0-code/docs/`: `STATE.md`, `ROADMAP.md`, `reports/`, `decisions/`, `todo/`, `logs/`, `prompts/`, `prompts/templates/` and `userdocs/`. Durable documents belong in Git; session logs are ignored. Logs may instead use `.0-code/run/logs/`; permanent roles cannot use runtime. Explicit external roles remain supported, and ordinary upgrade preserves existing paths. Documents are outside the ownership receipt: doctor accepts them, upgrade preserves them, and uninstall keeps them and their directories while removing runtime and backups.
 
